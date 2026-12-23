@@ -15,6 +15,7 @@ Open the published Netlify site on iPhone, iPad, or desktop and press **Игра
 
 This repository is configured for [Netlify](https://www.netlify.com/): every push to `main` can trigger an automatic production deploy once the GitHub repository is linked to the Netlify project.
 
+- **GitHub repository:** https://github.com/JaM-Quests/star-raid-arcade
 - **Production site:** https://star-raid-arcade.netlify.app
 - **Project:** https://app.netlify.com/projects/star-raid-arcade
 - **Branch:** `main`
