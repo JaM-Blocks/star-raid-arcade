@@ -2,9 +2,608 @@
 *{box-sizing:border-box}html,body{margin:0;background:#090c1b;color:#effaff;font-family:system-ui,-apple-system,sans-serif}#star-raid{max-width:530px;margin:auto;padding:9px;background:#080d1e;border:1px solid #263954;border-radius:17px;box-shadow:0 10px 30px #0008;user-select:none;-webkit-user-select:none}#star-raid .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 10px}#star-raid .metric{display:flex;flex-direction:column;gap:2px}#star-raid small{font-size:10px;color:#86a8cb;letter-spacing:1.8px;font-weight:800}#star-raid strong{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:1px}#star-raid .right{display:flex;align-items:center;gap:13px}#star-raid .sound{height:34px;width:38px;background:#14223b;border:1px solid #385277;border-radius:9px;color:#a7dff7;font-size:16px;cursor:pointer}#star-raid .play-area{height:min(63svh,610px);min-height:385px;position:relative;overflow:hidden;border-radius:10px;background:#040815;border:1px solid #274058;touch-action:none}#star-raid canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}#star-raid .modal{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#04071894,#040718cb);padding:20px;z-index:4}#star-raid .modal.hidden{display:none}#star-raid .panel{text-align:center;max-width:310px;padding:21px 16px 24px;border:1px solid #48b6cb80;background:#07152ae8;border-radius:16px;box-shadow:0 0 34px #16e2e529}#star-raid .tiny{color:#5ce3ff;letter-spacing:2.8px;font-weight:800;font-size:10px}#star-raid h2{margin:10px 0 8px;font-size:clamp(25px,7vw,34px);line-height:1.05;letter-spacing:2px;color:#fff;text-shadow:0 0 20px #23c6fa9a}#star-raid .panel p{font-size:13px;color:#d1e6f6;line-height:1.5;margin:14px auto}#star-raid .play-btn{padding:13px 31px;border:0;border-radius:11px;background:linear-gradient(135deg,#43eaf5,#4f8dff);font-size:17px;font-weight:900;color:#071427;letter-spacing:1px;box-shadow:0 5px 24px #26bbef6b;cursor:pointer}#star-raid .help{font-size:11px;color:#a8c9df;margin:10px 4px 2px;text-align:center;line-height:1.5}#star-raid .toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:1000;font-size:20px;letter-spacing:1px;color:#86fdff;text-shadow:0 0 18px #3dfaff;pointer-events:none;opacity:0;transition:opacity .12s}#star-raid .toast.on{opacity:1}#star-raid .chip{color:#65edff}@media(max-height:660px){#star-raid .play-area{height:390px;min-height:390px}}
 </style></head><body><div id="star-raid">
  <div class="bar"><div class="metric"><small>СЧЁТ</small><strong id="sr-score">000000</strong></div><div class="right"><div class="metric"><small>ЖИЗНИ · УРОВЕНЬ</small><strong><span id="sr-lives">♥♥♥</span> <span class="chip" id="sr-power">×1</span></strong></div><button id="sr-sound" class="sound" aria-label="Включить звук">♪̸</button></div></div>
- <div class="play-area" id="sr-stage"><canvas id="sr-canvas" aria-label="Космическая игра, управляйте кораблём пальцем"></canvas><div class="toast" id="sr-toast">УСИЛЕНИЕ!</div><div class="modal" id="sr-modal"><div class="panel"><div class="tiny">АРКАДНЫЙ АВТОМАТ · 1988 STYLE</div><h2 id="sr-heading">ЗВЁЗДНЫЙ<br/>РЕЙД</h2><p id="sr-description">Лети сквозь астероиды, сбивай вражеские корабли и собирай <b style="color:#87faff">P</b>, чтобы получить мощную стрельбу веером.</p><button class="play-btn" id="sr-play">▶ ИГРАТЬ</button><p style="font-size:11px;margin-bottom:0">Води пальцем по полю. Стрельба автоматическая.</p></div></div></div>
+ <div class="play-area" id="sr-stage"><canvas id="sr-canvas" aria-label="Космическая игра, управляйте кораблём пальцем"></canvas><div class="toast" id="sr-toast">УСИЛЕНИЕ!</div><div class="modal" id="sr-modal"><div class="panel"><div class="tiny">АРКАДНЫЙ АВТОМАТ · 1988 STYLE · v1.1.0</div><h2 id="sr-heading">ЗВЁЗДНЫЙ<br/>РЕЙД</h2><p id="sr-description">Лети сквозь астероиды, сбивай вражеские корабли и собирай <b style="color:#87faff">P</b>, чтобы получить мощную стрельбу веером.</p><button class="play-btn" id="sr-play">▶ ИГРАТЬ</button><p style="font-size:11px;margin-bottom:0">Води пальцем по полю. Стрельба автоматическая.</p></div></div></div>
  <div class="help">☝️ Води пальцем — корабль движется · 🔫 Стрельба автоматически · <span style="color:#91edff">P</span> = усиление · <span style="color:#ffdf84">R</span> = скорострельность · <span style="color:#ff819b">+</span> = жизнь</div>
-</div><script>
+</div>
+<style>
+.jam-options,
+.jam-languages,
+.jam-options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 7px;
+  box-sizing: border-box;
+}
+.jam-options {
+  --ink-jam: #40375c;
+  --bg-jam: #f1f0f8;
+  --active-jam: #5842d6;
+  --on-jam: #fff;
+  color: var(--ink-jam);
+}
+.jam-options .jam-languages {
+  gap: 0;
+  background: var(--bg-jam);
+  border-radius: 13px;
+  padding: 3px;
+}
+.jam-options button,
+.jam-options button[aria-pressed] {
+  margin: 0;
+  min-height: 38px;
+  min-width: 41px;
+  border: 0;
+  border-radius: 10px;
+  padding: 5px 8px;
+  font:
+    700 13px/1.1 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  cursor: pointer;
+  background: transparent;
+  color: var(--ink-jam);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.jam-options button[data-read] {
+  border-radius: 13px;
+  padding: 6px 12px;
+  min-height: 44px;
+  background: var(--bg-jam);
+}
+.jam-options button[aria-pressed="true"] {
+  background: var(--active-jam);
+  color: var(--on-jam);
+}
+.jam-options button[data-read] i {
+  display: block;
+  border: 1.6px solid currentColor;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+}
+.jam-options button[data-read][aria-pressed="true"] i {
+  background: currentColor;
+}
+.jam-options button:focus-visible {
+  outline: 3px solid #ec8b28;
+  outline-offset: 1px;
+}
+.jam-options button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (hover: hover) {
+  .jam-options button:hover {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+}
+</style>
+<style>
+/* Compact language picker. Keep the game canvas and its controls in place. */
+#jam-tools {
+  position: fixed;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  font:
+    700 13px/1 system-ui,
+    sans-serif;
+  color-scheme: light;
+  right: max(7px, env(safe-area-inset-right));
+  top: max(7px, env(safe-area-inset-top));
+  flex-direction: row-reverse;
+}
+#jam-tools #jam-open,
+#jam-tools #jam-settings {
+  box-sizing: border-box;
+  position: static;
+  margin: 0;
+  background: #242044f5;
+  border: 1px solid #ffffff69;
+  box-shadow: 0 2px 9px #0e0a272e;
+  border-radius: 14px;
+  padding: 4px;
+  font:
+    700 13px/1 system-ui,
+    sans-serif;
+  color: #fff;
+  text-shadow: none;
+  width: auto;
+  height: auto;
+}
+#jam-tools #jam-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 46px;
+  height: 38px;
+  min-height: 38px;
+  cursor: pointer;
+  letter-spacing: 0;
+  touch-action: manipulation;
+}
+#jam-open::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: translateY(-1px) rotate(45deg);
+}
+#jam-open[data-speaking="true"]::after {
+  color: #81ffd1;
+}
+#jam-open[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+#jam-tools #jam-settings[hidden] {
+  display: none;
+}
+#jam-tools .jam-options button {
+  position: static;
+  width: auto;
+  height: auto;
+  flex: none;
+  transform: none;
+  text-shadow: none;
+  box-shadow: none;
+  text-transform: none;
+  opacity: 1;
+}
+#jam-tools .jam-options button[disabled] {
+  opacity: 0.55;
+}
+#jam-tools button:focus-visible {
+  outline: 3px solid #ffbd52;
+  outline-offset: 1px;
+}
+#jam-tools svg {
+  width: 17px;
+  height: 17px;
+  position: static;
+}
+
+#jam-tools{top:max(72px,calc(env(safe-area-inset-top) + 72px));left:max(7px,env(safe-area-inset-left));right:auto;flex-direction:row;}
+
+</style>
+<script type="text/javascript">
+// JaM Blocks language and narration controls. Ship this file with the game.
+// No requests to the portal. Game links carry only the two display preferences.
+const Jam = (() => {
+  const params = new URLSearchParams(location.search);
+  const preference = (key, valid, fallback) => {
+    let saved;
+    try {
+      saved = localStorage.getItem("jam." + key);
+    } catch {}
+    const explicit = params.get(key);
+    if (valid.includes(explicit)) {
+      try {
+        localStorage.setItem("jam." + key, explicit);
+      } catch {}
+      return explicit;
+    }
+    return valid.includes(saved) ? saved : fallback;
+  };
+  let lang = preference(
+    "lang",
+    ["en", "ru"],
+    /^ru\b/i.test(navigator.language) ? "ru" : "en",
+  );
+  let reading = preference("read", ["0", "1"], "0") === "1";
+  const voices = window.speechSynthesis;
+  const supported =
+    !!voices && typeof window.SpeechSynthesisUtterance === "function";
+  const locale = () => (lang === "ru" ? "ru-RU" : "en-GB");
+  let messages = {},
+    change,
+    describe,
+    enabled = () => true;
+  let unlocked = false,
+    previous = "",
+    lastAt = 0,
+    current;
+  document.documentElement.lang = lang;
+  function t(key, args = {}) {
+    const pair = messages[key];
+    if (!pair) throw Error("Missing translation " + key);
+    return pair[lang === "ru" ? 1 : 0].replace(
+      /\{(\w+)\}/g,
+      (_, field) => args[field] ?? "",
+    );
+  }
+  function define(copy) {
+    for (const [key, pair] of Object.entries(copy)) {
+      if (
+        !Array.isArray(pair) ||
+        pair.length !== 2 ||
+        pair.some((line) => typeof line !== "string" || !line.trim())
+      )
+        throw Error("Both languages required for " + key);
+    }
+    messages = copy;
+  }
+  function remember(key, value) {
+    try {
+      localStorage.setItem("jam." + key, value);
+    } catch {}
+    // Replace stale settings on links opened from the portal, including on reload.
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set(key, value);
+      window.history.replaceState(window.history.state, "", url.href);
+    } catch {}
+  }
+  function stop() {
+    previous = "";
+    if (!current) return;
+    current = null;
+    try {
+      voices.cancel();
+    } catch {}
+  }
+  function say(line, force = false) {
+    if (
+      !reading ||
+      !unlocked ||
+      !supported ||
+      !enabled() ||
+      document.hidden ||
+      !line
+    )
+      return;
+    const now = Date.now();
+    if (!force && previous === line && now - lastAt < 2000) return;
+    stop();
+    try {
+      const voiceLine = new SpeechSynthesisUtterance(line);
+      voiceLine.lang = locale();
+      const local = voices
+        .getVoices()
+        .filter(
+          (v) => v.localService && v.lang.toLowerCase().split("-")[0] === lang,
+        );
+      const preferred =
+        local.find((v) => v.lang === voiceLine.lang) || local[0];
+      if (preferred) voiceLine.voice = preferred;
+      voiceLine.rate = 0.96;
+      current = voiceLine;
+      voiceLine.onend = voiceLine.onerror = () => {
+        if (current === voiceLine) current = null;
+      };
+      voices.speak(voiceLine);
+      previous = line;
+      lastAt = now;
+    } catch {
+      current = null;
+    }
+  }
+  function paint() {
+    document.documentElement.lang = lang;
+    document
+      .querySelectorAll("[data-jam]")
+      .forEach((n) => (n.textContent = t(n.dataset.jam)));
+    document
+      .querySelectorAll("[data-jam-label]")
+      .forEach((n) => n.setAttribute("aria-label", t(n.dataset.jamLabel)));
+    document.querySelectorAll(".jam-options").forEach((box) => {
+      box.setAttribute(
+        "aria-label",
+        lang === "en" ? "Language and narration" : "Язык и озвучка",
+      );
+      box
+        .querySelectorAll("[data-lang]")
+        .forEach((b) =>
+          b.setAttribute("aria-pressed", b.dataset.lang === lang),
+        );
+      const b = box.querySelector("[data-read]");
+      b.setAttribute("aria-pressed", reading && supported);
+      b.disabled = !supported;
+      b.querySelector("span").textContent =
+        lang === "en" ? "Read aloud" : "Озвучка";
+      b.title = supported
+        ? lang === "en"
+          ? "Read instructions and prompts aloud"
+          : "Читать правила и подсказки вслух"
+        : lang === "en"
+          ? "Speech unavailable in this browser"
+          : "Браузер не поддерживает озвучку";
+    });
+  }
+  function bind(options) {
+    ({ change, describe, enabled = () => true } = options);
+    for (const box of document.querySelectorAll(".jam-options")) {
+      box.setAttribute("role", "group");
+      box.innerHTML =
+        '<div class="jam-languages"><button type="button" lang="en" aria-label="English" data-lang="en">EN</button><button type="button" lang="ru" aria-label="Русский" data-lang="ru">RU</button></div>' +
+        '<button type="button" data-read><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><span></span><i aria-hidden="true"></i></button>';
+      box.addEventListener("click", (e) => {
+        const button = e.target.closest("button");
+        if (!button) return;
+        stop();
+        unlocked = true;
+        if (button.dataset.lang) {
+          lang = button.dataset.lang;
+          remember("lang", lang);
+        } else {
+          reading = !reading;
+          remember("read", reading ? "1" : "0");
+        }
+        paint();
+        change();
+        if (reading) say(describe(), true);
+      });
+    }
+    paint();
+    // Browsers may require a gesture on the game origin before allowing speech.
+    const activate = (e) => {
+      if (unlocked || e.target.closest?.(".jam-options") || e.key === "Tab")
+        return;
+      unlocked = true;
+      if (reading) say(describe());
+    };
+    document.addEventListener("pointerdown", activate, true);
+    document.addEventListener("keydown", activate, true);
+    addEventListener("pagehide", stop);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+    });
+  }
+  function link(url) {
+    const to = new URL(url);
+    to.searchParams.set("lang", lang);
+    to.searchParams.set("read", reading ? "1" : "0");
+    return to.href;
+  }
+  return {
+    define,
+    t,
+    bind,
+    say,
+    stop,
+    link,
+    get language() {
+      return lang;
+    },
+    get reading() {
+      return reading && supported;
+    },
+  };
+})();
+</script>
+<script type="text/javascript">
+// Adapt original Russian game output at the display boundary. Keep game state,
+// timers, saves and controls intact, including when switching mid-round.
+const GameUI = (() => {
+  let translate, config;
+  const originals = new WeakMap();
+  const attributes = ["aria-label", "title", "alt", "placeholder", "content"];
+  const cyrillic = /[А-Яа-яЁё]/;
+  const text = (value) =>
+    Jam.language === "en" && cyrillic.test(value)
+      ? translate(String(value))
+      : value;
+
+  function setup(pairs, options) {
+    config = options;
+    const phrases = new Map(pairs.map(([en, ru]) => [ru, en]));
+    // Prefer whole messages over reusable fragments in scores and level names.
+    const keys = [...phrases.keys()].sort((a, b) => b.length - a.length);
+    const pattern = new RegExp(
+      keys.map((key) => key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+      "g",
+    );
+    translate = (source) =>
+      source
+        .replace(pattern, (match) => phrases.get(match))
+        .replaceAll("«", "“")
+        .replaceAll("»", "”")
+        .replace(/(\d),(\d)/g, "$1.$2");
+    Jam.define({ guide: config.guide });
+    document.addEventListener("DOMContentLoaded", mount, { once: true });
+  }
+
+  function paint(node, key) {
+    const value = key ? node.getAttribute(key) : node.data;
+    const record = originals.get(node);
+    const saved = record?.[key];
+    const source = saved && saved.last === value ? saved.source : value;
+    if (!source || !cyrillic.test(source)) {
+      if (saved) delete record[key];
+      return;
+    }
+    const last = text(source);
+    if (!record) originals.set(node, {});
+    originals.get(node)[key] = { source, last };
+    if (value === last) return;
+    if (key) node.setAttribute(key, last);
+    else node.data = last;
+  }
+
+  function visit(node) {
+    if (node.nodeType === 3) return paint(node, "");
+    if (node.nodeType !== 1 || node.matches("script,style,noscript,#jam-tools"))
+      return;
+    for (const key of attributes) if (node.hasAttribute(key)) paint(node, key);
+    for (const child of node.childNodes) visit(child);
+  }
+
+  function mount() {
+    const $ = (selector) => document.querySelector(selector);
+    const tools = document.createElement("div");
+    tools.id = "jam-tools";
+    tools.innerHTML =
+      '<button type="button" id="jam-open" aria-controls="jam-settings" aria-expanded="false"></button><div class="jam-options" id="jam-settings" hidden></div>';
+    document.body.append(tools);
+    const trigger = $("#jam-open"),
+      menu = $("#jam-settings");
+    const sound = $(config.sound || "#sound");
+    const enabled = () =>
+      !sound ||
+      !(
+        sound.textContent.includes("🔇") ||
+        sound.getAttribute("aria-pressed") === "false"
+      );
+    const groups = config.prompts.map((s) => s.split(","));
+    const prompt = () => {
+      for (const group of groups) {
+        const first = $(group[0]);
+        if (!first?.getClientRects().length || !first.textContent.trim())
+          continue;
+        const line = group
+          .map((s) => $(s))
+          .filter((n) => n?.getClientRects().length)
+          .map((n) => n.innerText.trim())
+          .filter(Boolean)
+          .join(". ");
+        if (line) return line.replace(/([!?.])\./g, "$1");
+      }
+      return "";
+    };
+    let lastPrompt = "",
+      frame,
+      language;
+    const describe = () => prompt() || Jam.t("guide");
+    function refresh() {
+      const lang = Jam.language;
+      trigger.textContent = lang.toUpperCase();
+      trigger.setAttribute(
+        "aria-label",
+        lang === "en" ? "Language and narration" : "Язык и озвучка",
+      );
+      trigger.setAttribute("data-speaking", String(Jam.reading));
+      if (language === lang) return;
+      language = lang;
+      visit(document.documentElement);
+      window.dispatchEvent(new Event("jam-language"));
+      lastPrompt = prompt();
+    }
+
+    // Only process newly rendered text and accessibility labels. Never rewrite
+    // markup or replace interactive nodes. Ignore the language controls themselves.
+    const watch = new MutationObserver((changes) => {
+      let checkPrompt = false;
+      for (const change of changes) {
+        const node = change.target;
+        if (tools.contains(node)) continue;
+        if (change.type === "attributes") {
+          if (attributes.includes(change.attributeName))
+            paint(node, change.attributeName);
+        } else if (change.type === "characterData") {
+          if (!node.parentElement?.matches("script,style")) paint(node, "");
+        } else {
+          for (const child of change.addedNodes) visit(child);
+        }
+        if (Jam.reading && !frame) checkPrompt = true;
+      }
+      if (checkPrompt)
+        frame = requestAnimationFrame(() => {
+          frame = null;
+          if (!enabled()) Jam.stop();
+          const line = prompt();
+          if (line && line !== lastPrompt) Jam.say(line);
+          lastPrompt = line;
+        });
+    });
+    Jam.bind({ change: refresh, describe, enabled });
+    refresh();
+    watch.observe(document.documentElement, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: [...attributes, "hidden", "class", "aria-pressed"],
+    });
+
+    function expand(open) {
+      trigger.setAttribute("aria-expanded", String(open));
+      menu.hidden = !open;
+    }
+    trigger.onclick = () => expand(menu.hidden);
+    tools.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        expand(false);
+        trigger.focus();
+      }
+      if (e.key !== "Tab") e.stopPropagation();
+    });
+    for (const event of [
+      "pointerdown",
+      "touchstart",
+      "touchend",
+      "click",
+      "keyup",
+    ])
+      tools.addEventListener(event, (e) => e.stopPropagation());
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (!tools.contains(e.target)) expand(false);
+      },
+      true,
+    );
+    tools.addEventListener("focusout", (e) => {
+      if (e.relatedTarget && !tools.contains(e.relatedTarget)) expand(false);
+    });
+  }
+  return { setup, text };
+})();
+</script>
+<script type="text/javascript">
+// English and Russian display strings, including reusable score fragments.
+GameUI.setup([
+  ["Star Raid", "Звёздный рейд"],
+  ["SCORE", "СЧЁТ"],
+  ["LIVES", "ЖИЗНИ"],
+  ["LEVEL", "УРОВЕНЬ"],
+  ["Turn sound on", "Включить звук"],
+  ["Space game, drag to steer your ship", "Космическая игра, управляйте кораблём пальцем"],
+  ["POWER-UP", "УСИЛЕНИЕ"],
+  ["ARCADE MACHINE", "АРКАДНЫЙ АВТОМАТ"],
+  ["STAR", "ЗВЁЗДНЫЙ"],
+  ["RAID", "РЕЙД"],
+  ["Dodge asteroids, blast enemy ships and collect", "Лети сквозь астероиды, сбивай вражеские корабли и собирай"],
+  ["to unlock a powerful spread shot", "чтобы получить мощную стрельбу веером"],
+  ["PLAY", "ИГРАТЬ"],
+  ["Drag to fly. Your ship fires automatically", "Води пальцем по полю. Стрельба автоматическая"],
+  ["Drag to steer", "Води пальцем — корабль движется"],
+  ["Auto fire", "Стрельба автоматически"],
+  ["power-up", "усиление"],
+  ["rapid fire", "скорострельность"],
+  ["life", "жизнь"],
+  ["Turn sound off", "Выключить звук"],
+  ["GOOD LUCK", "УДАЧИ"],
+  ["GAME", "ИГРА"],
+  ["OVER", "ОКОНЧЕНА"],
+  ["Your score", "Твой счёт"],
+  ["Best score", "Лучший результат"],
+  ["One more run", "Ещё один заход"],
+  ["TRY AGAIN", "ЕЩЁ РАЗ"],
+  ["MAX POWER", "МАКСИМАЛЬНАЯ МОЩЬ"],
+  ["WEAPON UPGRADED", "ОРУЖИЕ УСИЛЕНО"],
+  ["RAPID FIRE", "СКОРОСТНАЯ СТРЕЛЬБА"],
+  ["LIFE", "ЖИЗНЬ"],
+  [" to unlock a powerful spread shot", ", чтобы получить мощную стрельбу веером"]
+], {
+  "guide": [
+    "Drag to fly. Your ship fires automatically.",
+    "Води пальцем по полю. Стрельба автоматическая."
+  ],
+  "prompts": [
+    "#sr-description,#sr-play+p",
+    "#sr-toast.on"
+  ],
+  "sound": "#sr-sound"
+});
+</script>
+<script>
 (()=>{
 const root=document.getElementById('star-raid'), canvas=root.querySelector('#sr-canvas'), stage=root.querySelector('#sr-stage'), ctx=canvas.getContext('2d'), el=id=>root.querySelector('#'+id);
 const scoreEl=el('sr-score'),livesEl=el('sr-lives'),powerEl=el('sr-power'),modal=el('sr-modal'),heading=el('sr-heading'),description=el('sr-description'),playButton=el('sr-play'),toastEl=el('sr-toast'),soundButton=el('sr-sound');
@@ -18,7 +617,7 @@ function beep(freq=440,duration=.06,volume=.025,type='square'){
  if(!sound)return;
  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!audio)audio=new A();if(audio.state==='suspended')audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,audio.currentTime);osc.frequency.exponentialRampToValueAtTime(Math.max(60,freq*.65),audio.currentTime+duration);gain.gain.setValueAtTime(volume,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+duration)}catch(e){}
 }
-soundButton.addEventListener('click',()=>{sound=!sound;soundButton.textContent=sound?'♫':'♪̸';soundButton.setAttribute('aria-label',sound?'Выключить звук':'Включить звук');beep(660,.08)});
+soundButton.addEventListener('click',()=>{sound=!sound;soundButton.setAttribute('aria-pressed',String(sound));soundButton.textContent=sound?'♫':'♪̸';soundButton.setAttribute('aria-label',sound?'Выключить звук':'Включить звук');beep(660,.08)});
 function resize(){const rect=stage.getBoundingClientRect();if(rect.width<10)return;const oldW=W,oldH=H;W=rect.width;H=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(!stars.length){stars=Array.from({length:90},()=>({x:rand(0,W),y:rand(0,H),r:rand(.5,1.8),v:rand(23,115),a:rand(.35,.95)}))}else if(oldW&&oldH){stars.forEach(s=>{s.x*=W/oldW;s.y*=H/oldH});player.x*=W/oldW;player.y*=H/oldH;player.tx*=W/oldW;player.ty*=H/oldH}
 }
 window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);resize();
